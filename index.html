@@ -80,18 +80,16 @@ var Q=["Discipline is doing it when you don't want to.","Nobody is coming to sav
 function k(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function tasks(dow){
  var L=LIFTS[MAP[dow]],r=[],leg=(dow==2||dow==5);
- r.push(["wake","Wake: water, brush teeth","No food yet"]);
- r.push(["b","Breakfast: eggs + carb","2-3h after waking. Protein first"]);
- r.push(["w1","Walk 15 min","After breakfast. Digestion"]);
+ r.push(["b","Breakfast","Protein + carb"]);
  r.push(["run",leg||dow==0?"3 km easy run":"5 km run",dow==0?"Easy pace. Recovery":(leg?"Easy. Save legs for the lift":"Easy pace, can talk")]);
- if(L){r.push(["pre","Fruit pre-workout","Banana or similar"]);r.push(["lift","LIFT: "+L[0],L[1],1])}
+ if(L){r.push(["lift","LIFT: "+L[0],L[1],1])}
  else r.push(["lift","REST: stretch 15 min","Growth happens today"]);
- r.push(["lunch","Lunch: fruit + curd or whey","No meal. Protein top-up"]);
- r.push(["d","Dinner: big protein + carb","3h before bed"]);
+ r.push(["whey","Protein powder","1 scoop. After lift or any gap"]);
+ r.push(["lunch","Lunch: fruit or dahi","Light. Protein top-up"]);
+ r.push(["w1","Walk 15 min","After lunch"]);
+ r.push(["d","Dinner","Big protein + carb. 3h before bed"]);
  r.push(["w2","Walk 15 min","After dinner"]);
  r.push(["h2o","3 L water + creatine 5 g","All day"]);
- r.push(["bath","Take a bath","Cold if you can"]);
- r.push(["sleep","Asleep for 8 hours","Phone down. Growth hormone"]);
  return r;
 }
 var S={};try{S=JSON.parse(localStorage.getItem("wa2")||"{}")}catch(e){}
@@ -146,7 +144,7 @@ function openLift(dow){var L=LIFTS[MAP[dow]];if(!L)return;var h='<h3>'+L[0]+'</h
  h+='<p><b>Stop 1-2 reps before failure.</b> Rest 2-3 min on big lifts, 60-90 s on small. Add weight or a rep every session. Warm up with 1-2 light sets first.</p><div class="x" id="cl">CLOSE</div>';
  var e=document.getElementById("sheet");e.innerHTML=h;e.classList.add("show");document.getElementById("cl").onclick=function(){e.classList.remove("show")}}
 document.getElementById("inf").onclick=function(){var e=document.getElementById("sheet");
- e.innerHTML='<h3>THE PROTOCOL</h3><div class="sb">Reel plan + research upgrades. Lean build</div><p><b>Lift 4 days: Mon, Tue, Thu, Fri.</b> Upper A, Lower A, Upper B, Lower B. Every muscle is still trained 2x per week. When weekly sets are equal, 4 days grows as much muscle as 6, so the extra days were junk volume.</p><p><b>Toned means muscle plus less fat.</b> The lifting builds the muscle. The runs, walks and food below strip the fat. No dirty bulk.</p><p><b>Protein 1.6-2.2 g per kg bodyweight.</b> Eggs, chicken, paneer, curd, dal, whey. Breakfast and dinner need 40 g+ each.</p><p><b>Eat at maintenance or a small deficit.</b> Weigh in every Monday morning. Weight flat or down about 0.25 kg a week while your lifts go up means the recomp is working. Dropping faster? Eat more.</p><p><b>Walk 15 min after meals. Run easy.</b> Easy cardio does not hurt muscle gain and it keeps you lean.</p><p><b>Creatine 5 g daily. Sleep 8 h.</b> Both protect muscle while you lean out.</p><p><b>No lunch is fine</b> if protein totals hit. Fruit plus curd or whey at lunch keeps protein high without a heavy meal.</p><p><b>Missed a task? It follows you.</b> Anything unticked moves to the next day in red until it is done.</p><div class="x" id="cl">CLOSE</div>';
+ e.innerHTML='<h3>THE PROTOCOL</h3><div class="sb">Reel plan + research upgrades. Lean build</div><p><b>Lift 4 days: Mon, Tue, Thu, Fri.</b> Upper A, Lower A, Upper B, Lower B. Every muscle is still trained 2x per week. When weekly sets are equal, 4 days grows as much muscle as 6, so the extra days were junk volume.</p><p><b>Toned means muscle plus less fat.</b> The lifting builds the muscle. The runs, walks and food below strip the fat. No dirty bulk.</p><p><b>Protein 1.6-2.2 g per kg bodyweight.</b> Eggs, chicken, paneer, curd, dal, whey. Breakfast and dinner need 40 g+ each.</p><p><b>Eat at maintenance or a small deficit.</b> Weigh in every Monday morning. Weight flat or down about 0.25 kg a week while your lifts go up means the recomp is working. Dropping faster? Eat more.</p><p><b>Walk 15 min after lunch and dinner. Run easy.</b> Easy cardio does not hurt muscle gain and it keeps you lean.</p><p><b>Creatine 5 g daily.</b> It helps strength and muscle while you lean out.</p><p><b>Lunch is light.</b> Fruit or dahi, no heavy meal. Make breakfast and dinner carry the protein.</p><p><b>Missed a task? It follows you.</b> Anything unticked moves to the next day in red until it is done.</p><div class="x" id="cl">CLOSE</div>';
  e.classList.add("show");document.getElementById("cl").onclick=function(){e.classList.remove("show")}};
 showQ();render();
 </script></body></html>
