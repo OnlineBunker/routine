@@ -34,6 +34,7 @@ h1 span{color:#f5c518}
 .t.cy .d{color:#c06a6d}
 .t.cy.on{border-left-color:#f5c518;background:#121109}
 .t.cy.on .b{background:#f5c518;border-color:#f5c518}
+.list.fut .t{flex:none;height:78px;opacity:.9}.list.fut .b{opacity:.25}
 .foot{flex:none;border-top:1px solid #1d1d22;padding-top:8px;text-align:center}
 .q{font-size:13px;font-weight:700;font-style:italic;color:#d8d8dc;line-height:1.3;min-height:34px;display:flex;align-items:center;justify-content:center}
 .pc{font-size:10px;letter-spacing:3px;color:#666;margin-top:5px;text-transform:uppercase}
@@ -120,18 +121,21 @@ function render(){
  var tb=document.getElementById("tabs");tb.innerHTML=h;
  Array.prototype.forEach.call(tb.children,function(e){e.onclick=function(){var d=new Date(m);d.setDate(m.getDate()+(+e.dataset.i));sel=d;render()}});
  var own=tasks(sel.getDay()).map(function(a){return{id:a[0],n:a[1],d:a[2],lf:a[3],c:"",dow:sel.getDay()}});
- var rows=carried(sel).map(function(a){return{id:a[0],n:a[1],d:a[2],lf:a[3],c:a[4],dow:a[5]}}).concat(own);
+ var fut=sel>td;
+ var rows=fut?own.filter(function(a){return a.id=="lift"}):carried(sel).map(function(a){return{id:a[0],n:a[1],d:a[2],lf:a[3],c:a[4],dow:a[5]}}).concat(own);
+ var tl=document.getElementById("list");tl.className="list"+(fut?" fut":"");
  var c=0,L="";
  rows.forEach(function(a){var key=a.c||k(sel),s=S[key]||{},on=!!s[a.id];if(on)c++;
   L+='<div class="t'+(on?" on":"")+(a.c?" cy":"")+(a.lf?" lf":"")+'" data-k="'+a.id+'" data-c="'+a.c+'" data-dow="'+a.dow+'"><div class="b"></div><div class="tx"><div class="n">'+a.n+'</div><div class="d">'+a.d+'</div></div>'+(a.lf?'<div class="go" data-go="1">SETS</div>':'')+'</div>'});
  var l=document.getElementById("list");l.innerHTML=L;
  Array.prototype.forEach.call(l.children,function(e){e.onclick=function(ev){if(ev.target.getAttribute("data-go")){openLift(+e.dataset.dow);return}
+  if(fut)return;
   var key=e.dataset.c||k(sel);S[key]=S[key]||{};S[key][e.dataset.k]=!S[key][e.dataset.k];save();
   if(navigator.vibrate)navigator.vibrate(S[key][e.dataset.k]?30:0);
   render();
   if(full(sel)){var sk=k(sel),t2=tasks(sel.getDay());
    if(Object.keys(S[sk]||{}).filter(function(x){return S[sk][x]}).length==t2.length)lockin()}}});
- document.getElementById("pct").textContent=Math.round(c/rows.length*100)+"%";
+ document.getElementById("pct").textContent=fut?"--":Math.round(c/rows.length*100)+"%";
  document.getElementById("st").textContent=streak();
 }
 var qi=Math.floor(Date.now()/864e5)%Q.length;
