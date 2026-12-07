@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<title>Winter Arc</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#050506;color:#e8e8ea;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));gap:8px;
+background:radial-gradient(ellipse at 50% -10%,#1b1b20 0,#050506 60%)}
+header{display:flex;justify-content:space-between;align-items:flex-end}
+h1{font-size:26px;letter-spacing:6px;font-weight:900;color:#f2f2f2;line-height:1}
+h1 span{color:#f5c518}
+.sub{font-size:10px;letter-spacing:3px;color:#777;margin-top:4px;text-transform:uppercase}
+.day{text-align:right;font-size:10px;letter-spacing:2px;color:#777;text-transform:uppercase}
+.day b{display:block;font-size:22px;color:#f5c518;letter-spacing:1px}
+.bar{height:3px;background:#1a1a1e;flex:none}.bar i{display:block;height:100%;background:#f5c518;width:0;transition:width .3s}
+.tabs{display:flex;gap:4px;flex:none}
+.tab{flex:1;text-align:center;padding:7px 0;font-size:11px;font-weight:700;letter-spacing:1px;color:#666;border:1px solid #1d1d22;border-radius:6px;background:#0b0b0d;position:relative}
+.tab.sel{color:#050506;background:#f5c518;border-color:#f5c518}
+.tab.done:after{content:"";position:absolute;bottom:2px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:#f5c518}
+.tab.sel.done:after{background:#050506}
+.list{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}
+.t{flex:1;min-height:0;display:flex;align-items:center;gap:12px;padding:0 12px;background:#0d0d10;border:1px solid #1d1d22;border-left:3px solid #2a2a30;border-radius:6px;cursor:pointer;user-select:none}
+.t .b{flex:none;width:24px;height:24px;border:2px solid #4a4a52;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#050506}
+.t .n{font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.t .d{font-size:10px;color:#777;letter-spacing:1px;margin-top:2px;text-transform:uppercase}
+.t.on{border-left-color:#f5c518;background:#121109}
+.t.on .b{background:#f5c518;border-color:#f5c518}
+.t.on .n{color:#8a8a90;text-decoration:line-through;text-decoration-color:#f5c518}
+.t.on .b:after{content:"\2713"}
+.foot{flex:none;border-top:1px solid #1d1d22;padding-top:8px;text-align:center}
+.q{font-size:13px;font-weight:700;font-style:italic;color:#d8d8dc;line-height:1.3;min-height:34px;display:flex;align-items:center;justify-content:center}
+.pc{font-size:10px;letter-spacing:3px;color:#666;margin-top:5px;text-transform:uppercase}
+.pc b{color:#f5c518}
+.lock{position:fixed;inset:0;background:#050506ee;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;text-align:center;padding:20px}
+.lock.show{display:flex}
+.lock h2{font-size:34px;letter-spacing:8px;color:#f5c518;font-weight:900}
+.lock p{margin-top:12px;color:#aaa;letter-spacing:2px;font-size:12px;text-transform:uppercase}
+</style></head><body>
+<header><div><h1>WINTER<span>ARC</span></h1><div class="sub">No excuses. No days off.</div></div>
+<div class="day">Day<b id="dn">1/90</b></div></header>
+<div class="bar"><i id="bar"></i></div>
+<div class="tabs" id="tabs"></div>
+<div class="list" id="list"></div>
+<div class="foot"><div class="q" id="q"></div><div class="pc"><b id="pct">0%</b> done &middot; streak <b id="st">0</b></div></div>
+<div class="lock" id="lock"><h2>LOCKED IN</h2><p id="lq"></p></div>
+<script>
+var START=new Date(2026,11,8);
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var LIFT={1:["Push day","Chest, shoulders, triceps"],3:["Pull day","Back, biceps"],5:["Leg day","Squat, hinge, no skipping"]};
+var Q=["Discipline is doing it when you don't want to.","Nobody is coming to save you.","Be the man your future self needs.","Comfort is the enemy.","Pain is temporary. Regret is forever.","You don't rise to goals. You fall to habits.","Motivation fades. Discipline stays.","Get up. Show up. Repeat.","The pain you avoid today becomes tomorrow's weakness.","Don't negotiate with the alarm.","Silence. Work. Results.","Be so disciplined it looks like obsession."];
+function k(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function tasks(dow){
+ var l=LIFT[dow]||["Stretch + mobility","Recovery day"];
+ var r=dow==0?["3 km easy run","Sunday run"]:["5 km run","Every day"];
+ return [["lift",l[0],l[1]],["run",r[0],r[1]],["teeth","Brush teeth","Morning"],["eggs","Eggs for breakfast","Protein first"],["pro","Protein every meal","No calorie counting"],["water","3 L water","All day"],["bath","Take a bath","Cold if you can"],["sleep","Sleep 8 hours","Phone down"]];
+}
+var S={};try{S=JSON.parse(localStorage.getItem("wa")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("wa",JSON.stringify(S))}catch(e){}}
+var today=new Date(),sel=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+function monday(d){var x=new Date(d);var w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
+function full(d){var t=tasks(d.getDay()),s=S[k(d)]||{};return t.every(function(a){return s[a[0]]})}
+function streak(){var c=0,d=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ if(!full(d))d.setDate(d.getDate()-1);
+ while(d>=START&&full(d)){c++;d.setDate(d.getDate()-1)}return c}
+function render(){
+ var td=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ var n=Math.floor((td-START)/864e5)+1;
+ document.getElementById("dn").textContent=(n<1?0:Math.min(n,90))+"/90";
+ document.getElementById("bar").style.width=Math.max(0,Math.min(100,n/90*100))+"%";
+ var m=monday(td),h="";
+ for(var i=0;i<7;i++){var d=new Date(m);d.setDate(m.getDate()+i);
+  h+='<div class="tab'+(k(d)==k(sel)?" sel":"")+(full(d)?" done":"")+'" data-i="'+i+'">'+DN[d.getDay()].toUpperCase()+'</div>'}
+ var tb=document.getElementById("tabs");tb.innerHTML=h;
+ Array.prototype.forEach.call(tb.children,function(e){e.onclick=function(){var d=new Date(m);d.setDate(m.getDate()+(+e.dataset.i));sel=d;render()}});
+ var t=tasks(sel.getDay()),s=S[k(sel)]||{},c=0,L="";
+ t.forEach(function(a){var on=!!s[a[0]];if(on)c++;
+  L+='<div class="t'+(on?" on":"")+'" data-k="'+a[0]+'"><div class="b"></div><div><div class="n">'+a[1]+'</div><div class="d">'+a[2]+'</div></div></div>'});
+ var l=document.getElementById("list");l.innerHTML=L;
+ Array.prototype.forEach.call(l.children,function(e){e.onclick=function(){var key=k(sel);S[key]=S[key]||{};S[key][e.dataset.k]=!S[key][e.dataset.k];save();
+  if(navigator.vibrate)navigator.vibrate(S[key][e.dataset.k]?30:0);
+  var was=c;render();if(full(sel)&&was<t.length-0&&Object.keys(S[key]).filter(function(x){return S[key][x]}).length==t.length)lockin()}});
+ document.getElementById("pct").textContent=Math.round(c/t.length*100)+"%";
+ document.getElementById("st").textContent=streak();
+}
+var qi=Math.floor(Date.now()/864e5)%Q.length;
+function showQ(){document.getElementById("q").textContent="\u201C"+Q[qi]+"\u201D"}
+setInterval(function(){qi=(qi+1)%Q.length;showQ()},7000);
+function lockin(){var e=document.getElementById("lock");document.getElementById("lq").textContent=Q[Math.floor(Math.random()*Q.length)];e.classList.add("show");setTimeout(function(){e.classList.remove("show")},2200)}
+document.getElementById("lock").onclick=function(){this.classList.remove("show")};
+showQ();render();
+</script></body></html>
