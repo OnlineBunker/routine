@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<title>Winter Arc</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#050506;color:#e8e8ea;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));gap:6px;
+background:radial-gradient(ellipse at 50% -10%,#1b1b20 0,#050506 60%)}
+header{display:flex;justify-content:space-between;align-items:flex-end}
+h1{font-size:26px;letter-spacing:6px;font-weight:900;color:#f2f2f2;line-height:1}
+h1 span{color:#f5c518}
+.sub{font-size:10px;letter-spacing:3px;color:#777;margin-top:4px;text-transform:uppercase}
+.day{text-align:right;font-size:10px;letter-spacing:2px;color:#777;text-transform:uppercase}
+.day b{display:block;font-size:22px;color:#f5c518;letter-spacing:1px}
+.bar{height:3px;background:#1a1a1e;flex:none}.bar i{display:block;height:100%;background:#f5c518;width:0;transition:width .3s}
+.tabs{display:flex;gap:4px;flex:none}
+.tab{flex:1;text-align:center;padding:7px 0;font-size:11px;font-weight:700;letter-spacing:1px;color:#666;border:1px solid #1d1d22;border-radius:6px;background:#0b0b0d;position:relative}
+.tab.sel{color:#050506;background:#f5c518;border-color:#f5c518}
+.tab.done:after{content:"";position:absolute;bottom:2px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:#f5c518}
+.tab.sel.done:after{background:#050506}
+.list{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px}
+.t{flex:1;min-height:0;display:flex;align-items:center;gap:10px;padding:0 10px;background:#0d0d10;border:1px solid #1d1d22;border-left:3px solid #2a2a30;border-radius:6px;cursor:pointer;user-select:none}
+.t .b{flex:none;width:22px;height:22px;border:2px solid #4a4a52;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#050506}
+.t .n{font-size:12.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.t .d{font-size:9.5px;color:#777;letter-spacing:.6px;margin-top:1px;text-transform:uppercase}
+.t.on{border-left-color:#f5c518;background:#121109}
+.t.on .b{background:#f5c518;border-color:#f5c518}
+.t.on .n{color:#8a8a90;text-decoration:line-through;text-decoration-color:#f5c518}
+.t.on .b:after{content:"\2713"}
+.t.cy{border-left-color:#e5484d;background:#140b0b}
+.t.cy .b{border-color:#e5484d}
+.t.cy .d{color:#c06a6d}
+.t.cy.on{border-left-color:#f5c518;background:#121109}
+.t.cy.on .b{background:#f5c518;border-color:#f5c518}
+.t .go[data-plus]{margin-left:6px;flex:none;font-size:11px;font-weight:900;letter-spacing:1px;color:#050506;background:#f5c518;border-radius:4px;padding:6px 10px}.list.fut .t{opacity:.9}.list.fut .b{opacity:.25}
+.foot{flex:none;border-top:1px solid #1d1d22;padding-top:8px;text-align:center}
+.q{font-size:13px;font-weight:700;font-style:italic;color:#d8d8dc;line-height:1.3;min-height:34px;display:flex;align-items:center;justify-content:center}
+.pc{font-size:10px;letter-spacing:3px;color:#666;margin-top:5px;text-transform:uppercase}
+.pc b{color:#f5c518}
+.lock{position:fixed;inset:0;background:#050506ee;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;text-align:center;padding:20px}
+.lock.show{display:flex}
+.lock h2{font-size:34px;letter-spacing:8px;color:#f5c518;font-weight:900}
+.lock p{margin-top:12px;color:#aaa;letter-spacing:2px;font-size:12px;text-transform:uppercase}
+.t .tx{flex:1;min-width:0}
+.t.lf{border-left-color:#f5c518}
+.t.lf .go{flex:none;font-size:10px;font-weight:900;letter-spacing:1px;color:#050506;background:#f5c518;border-radius:4px;padding:5px 8px}
+.t .n,.t .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q{font-size:12px;min-height:30px}
+.info{flex:none;width:26px;height:26px;border:1px solid #2a2a30;border-radius:50%;color:#f5c518;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;margin-left:8px}
+.sheet{position:fixed;inset:0;background:#050506;display:none;flex-direction:column;z-index:8;padding:max(14px,env(safe-area-inset-top)) 16px 16px;overflow-y:auto}
+.sheet.show{display:flex}
+.sheet h3{font-size:20px;letter-spacing:4px;color:#f5c518;font-weight:900}
+.sheet .sb{font-size:10px;letter-spacing:2px;color:#777;text-transform:uppercase;margin:4px 0 12px}
+.ex{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #1d1d22;font-size:14px;font-weight:700}
+.ex i{font-style:normal;color:#f5c518;width:16px}
+.ex em{margin-left:auto;font-style:normal;color:#8a8a90;font-size:12px;white-space:nowrap}
+.sheet p{font-size:12px;color:#9a9aa0;line-height:1.5;margin-top:10px}
+.sheet p b{color:#e8e8ea}
+.x{margin-top:auto;padding-top:14px;text-align:center;background:#f5c518;color:#050506;font-weight:900;letter-spacing:3px;font-size:13px;border-radius:6px;padding:12px}
+</style></head><body>
+<header><div><h1>WINTER<span>ARC</span></h1><div class="sub">Lean Greek god protocol</div></div>
+<div style="display:flex;align-items:center"><div class="day">Day<b id="dn">1/90</b></div><div class="info" id="inf">?</div></div></header>
+<div class="bar"><i id="bar"></i></div>
+<div class="tabs" id="tabs"></div>
+<div class="list" id="list"></div>
+<div class="foot"><div class="q" id="q"></div><div class="pc"><b id="pct">0%</b> done &middot; streak <b id="st">0</b></div></div>
+<div class="sheet" id="sheet"></div>
+<div class="lock" id="lock"><h2>LOCKED IN</h2><p id="lq"></p></div>
+<script>
+var START=new Date(2026,11,10);
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var LIFTS={
+1:["UPPER A","Push-leaning. Chest, shoulders, triceps, back","Day 1 of 4",[["Incline dumbbell press","4 x 6-10"],["Lat pulldown","3 x 8-12"],["Shoulder press","3 x 6-10"],["Cable row","3 x 8-12"],["Tricep pushdown","3 x 10-15"],["Preacher curl","3 x 8-12"]]],
+2:["LOWER A","Squat focus. Calves, abs","Day 2 of 4",[["Barbell squat","4 x 5-8"],["Leg extension","3 x 10-15"],["Leg curl","3 x 10-15"],["Standing calf raise","4 x 10-15"],["Cable crunch","3 x 10-15"]]],
+4:["UPPER B","Pull-leaning. Back, rear delts, chest","Day 3 of 4",[["Barbell row","4 x 6-10"],["Machine chest press","4 x 8-12"],["Straight-arm pulldown","3 x 10-15"],["Cable fly","3 x 10-15"],["Rear delt fly","3 x 12-20"],["Lateral raise","4 x 12-20"]]],
+5:["LOWER B","Hinge focus. Calves, abs","Day 4 of 4",[["Romanian deadlift","4 x 8-10"],["Leg press","4 x 10-15"],["Leg curl","3 x 10-15"],["Standing calf raise","4 x 10-15"],["Cable crunch","3 x 10-15"]]]};
+var MAP={1:1,2:2,3:0,4:4,5:5,6:0,0:0};
+var Q=["Discipline is doing it when you don't want to.","Nobody is coming to save you.","Be the man your future self needs.","Comfort is the enemy.","Pain is temporary. Regret is forever.","You don't rise to goals. You fall to habits.","Motivation fades. Discipline stays.","Get up. Show up. Repeat.","The pain you avoid today becomes tomorrow's weakness.","Don't negotiate with the alarm.","Silence. Work. Results.","Be so disciplined it looks like obsession.","Nobody cares. Work harder.","Your body keeps the score of every rep you skipped."];
+function k(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function tasks(dow){
+ var L=LIFTS[MAP[dow]],r=[],leg=(dow==2||dow==5);
+ r.push(["b","Breakfast","Protein + carb"]);
+ if(dow==3||dow==6)r.push(["run","5 km run","Easy pace, can talk"]);
+ if(L){r.push(["lift","LIFT: "+L[0],L[1],1])}
+ else if(dow==0){r.push(["pull","Pull-ups: 40-50 total","Spread through the day. Tap +5",0,40]);r.push(["push","Push-ups: 40-80 total","Spread through the day. Tap +10",0,40])}
+ else r.push(["lift","REST: stretch 15 min","Growth happens today"]);
+ r.push(["whey","Protein powder","1 scoop. After lift or any gap"]);
+ r.push(["lunch","Lunch: fruit or dahi","Light. Protein top-up"]);
+ r.push(["w1","Walk 15 min","After lunch"]);
+ r.push(["d","Dinner","Big protein + carb. 3h before bed"]);
+ r.push(["w2","Walk 15 min","After dinner"]);
+ r.push(["h2o","3 L water + creatine 5 g","All day"]);
+ return r;
+}
+var S={};try{S=JSON.parse(localStorage.getItem("wa2")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("wa2",JSON.stringify(S))}catch(e){}}
+var today=new Date(),sel=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+function carried(upto){
+ var out=[],d=new Date(upto.getFullYear(),upto.getMonth(),upto.getDate()-1);
+ if(d<START)return out;
+ var s=S[k(d)]||{},key=k(d),dow=d.getDay();
+ tasks(dow).forEach(function(a){if((a[0]=="lift"&&LIFTS[MAP[dow]])||a[0]=="run"||a[0]=="pull"||a[0]=="push"){if(!s[a[0]])out.push([a[0],a[1],"Missed "+DN[dow]+" \u00B7 "+a[2],a[3],key,dow])}});
+ return out;
+}
+function monday(d){var x=new Date(d);var w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
+function full(d){var t=tasks(d.getDay()),s=S[k(d)]||{};return t.every(function(a){return s[a[0]]})}
+function streak(){var c=0,d=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ if(!full(d))d.setDate(d.getDate()-1);
+ while(d>=START&&full(d)){c++;d.setDate(d.getDate()-1)}return c}
+function render(){
+ var td=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ var n=Math.floor((td-START)/864e5)+1;
+ document.getElementById("dn").textContent=(n<1?0:Math.min(n,90))+"/90";
+ document.getElementById("bar").style.width=Math.max(0,Math.min(100,n/90*100))+"%";
+ var m=monday(td),h="";
+ for(var i=0;i<7;i++){var d=new Date(m);d.setDate(m.getDate()+i);
+  h+='<div class="tab'+(k(d)==k(sel)?" sel":"")+(full(d)?" done":"")+'" data-i="'+i+'">'+DN[d.getDay()].toUpperCase()+'</div>'}
+ var tb=document.getElementById("tabs");tb.innerHTML=h;
+ Array.prototype.forEach.call(tb.children,function(e){e.onclick=function(){var d=new Date(m);d.setDate(m.getDate()+(+e.dataset.i));sel=d;render()}});
+ var own=tasks(sel.getDay()).map(function(a){return{id:a[0],n:a[1],d:a[2],lf:a[3],cnt:a[4],c:"",dow:sel.getDay()}});
+ var fut=sel>td;
+ var rows=fut?own:carried(sel).map(function(a){return{id:a[0],n:a[1],d:a[2],lf:a[3],c:a[4],dow:a[5]}}).concat(own);
+ var tl=document.getElementById("list");tl.className="list"+(fut?" fut":"");
+ var c=0,L="";
+ rows.forEach(function(a){var key=a.c||k(sel),s=S[key]||{},on=!!s[a.id];if(on)c++;
+  L+='<div class="t'+(on?" on":"")+(a.c?" cy":"")+(a.lf?" lf":"")+'" data-k="'+a.id+'" data-c="'+a.c+'" data-dow="'+a.dow+'"><div class="b"></div><div class="tx"><div class="n">'+a.n+'</div><div class="d">'+(a.cnt&&!a.c&&!fut?(s[a.id+"_n"]||0)+' done. '+a.d:a.d)+'</div></div>'+(a.lf?'<div class="go" data-go="1">SETS</div>':'')+(a.cnt&&!a.c&&!fut?'<div class="go" data-plus="'+a.id+'">+'+(a.id=="pull"?5:10)+'</div>':'')+'</div>'});
+ var l=document.getElementById("list");l.innerHTML=L;
+ Array.prototype.forEach.call(l.children,function(e){e.onclick=function(ev){if(ev.target.getAttribute("data-go")){openLift(+e.dataset.dow);return}
+  var pl=ev.target.getAttribute("data-plus");if(pl){var kk=k(sel);S[kk]=S[kk]||{};var st=pl=="pull"?5:10;S[kk][pl+"_n"]=(S[kk][pl+"_n"]||0)+st;if(S[kk][pl+"_n"]>=40)S[kk][pl]=true;save();render();return}
+  if(fut)return;
+  var key=e.dataset.c||k(sel);S[key]=S[key]||{};S[key][e.dataset.k]=!S[key][e.dataset.k];save();
+  if(navigator.vibrate)navigator.vibrate(S[key][e.dataset.k]?30:0);
+  render();
+  if(full(sel)){var sk=k(sel),t2=tasks(sel.getDay());
+   if(Object.keys(S[sk]||{}).filter(function(x){return S[sk][x]}).length==t2.length)lockin()}}});
+ document.getElementById("pct").textContent=fut?"--":Math.round(c/rows.length*100)+"%";
+ document.getElementById("st").textContent=streak();
+}
+var qi=Math.floor(Date.now()/864e5)%Q.length;
+function showQ(){document.getElementById("q").textContent="\u201C"+Q[qi]+"\u201D"}
+setInterval(function(){qi=(qi+1)%Q.length;showQ()},7000);
+function lockin(){var e=document.getElementById("lock");document.getElementById("lq").textContent=Q[Math.floor(Math.random()*Q.length)];e.classList.add("show");setTimeout(function(){e.classList.remove("show")},2200)}
+document.getElementById("lock").onclick=function(){this.classList.remove("show")};
+function openLift(dow){var L=LIFTS[MAP[dow]];if(!L)return;var h='<h3>'+L[0]+'</h3><div class="sb">'+L[2]+' &middot; '+L[1]+'</div>';
+ L[3].forEach(function(x,i){h+='<div class="ex"><i>'+"ABCDEFG"[i]+'</i>'+x[0]+'<em>'+x[1]+'</em></div>'});
+ h+='<p><b>Stop 1-2 reps before failure.</b> Rest 2-3 min on big lifts, 60-90 s on small. Add weight or a rep every session. Warm up with 1-2 light sets first.</p><div class="x" id="cl">CLOSE</div>';
+ var e=document.getElementById("sheet");e.innerHTML=h;e.classList.add("show");document.getElementById("cl").onclick=function(){e.classList.remove("show")}}
+document.getElementById("inf").onclick=function(){var e=document.getElementById("sheet");
+ e.innerHTML='<h3>THE PROTOCOL</h3><div class="sb">Reel plan + research upgrades. Lean build</div><p><b>Lift 4 days: Mon, Tue, Thu, Fri.</b> Upper A, Lower A, Upper B, Lower B. Every muscle is still trained 2x per week. When weekly sets are equal, 4 days grows as much muscle as 6, so the extra days were junk volume.</p><p><b>Toned means muscle plus less fat.</b> The lifting builds the muscle. The runs, walks and food below strip the fat. No dirty bulk.</p><p><b>Protein 1.6-2.2 g per kg bodyweight.</b> Eggs, chicken, paneer, curd, dal, whey. Breakfast and dinner need 40 g+ each.</p><p><b>Eat at maintenance or a small deficit.</b> Weigh in every Monday morning. Weight flat or down about 0.25 kg a week while your lifts go up means the recomp is working. Dropping faster? Eat more.</p><p><b>Week: 4 lift days, 2 run days, 1 light day.</b> Lift Mon, Tue, Thu, Fri. Run 5 km Wed and Sat. Never run on lift days. Sunday is light: 40-50 pull-ups and 40-80 push-ups spread through the day, tap + to count. Walk 15 min after lunch and dinner. Easy cardio does not hurt muscle gain and it keeps you lean.</p><p><b>Creatine 5 g daily.</b> It helps strength and muscle while you lean out.</p><p><b>Lunch is light.</b> Fruit or dahi, no heavy meal. Make breakfast and dinner carry the protein.</p><p><b>Missed a task? It follows you.</b> A missed workout follows you to the next day in red once the day has ended. Other missed items do not carry over.</p><div class="x" id="cl">CLOSE</div>';
+ e.classList.add("show");document.getElementById("cl").onclick=function(){e.classList.remove("show")}};
+showQ();render();
+</script></body></html>
