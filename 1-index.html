@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Routine</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Chango&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff3e2;--ink:#2a2a2a;--mut:#777;--red:#d6004c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,sans-serif;color:var(--ink);background-color:var(--bg);
+background-image:linear-gradient(#f3dfc4 1px,transparent 1px),linear-gradient(90deg,#f3dfc4 1px,transparent 1px);background-size:24px 24px}
+main{max-width:480px;margin:0 auto;padding:20px 14px 40px}
+header{display:flex;align-items:center;gap:12px}
+header .logo{font-size:34px}
+h1{font-family:Chango,Poppins,sans-serif;font-size:20px;margin:0;letter-spacing:.5px}
+.date{font-size:12px;color:var(--mut)}
+.streak{margin-left:auto;font-size:13px;font-weight:600;background:#fff;border-radius:20px;padding:6px 12px;border:1px solid #eadcc6}
+.days{display:flex;justify-content:space-between;margin:18px 0}
+.day{border:0;background:none;font:500 12px Poppins;padding:10px 11px;border-radius:8px;cursor:pointer;color:var(--ink);position:relative}
+.day.sel{background:var(--red);color:#fff}
+.day .dot{position:absolute;left:50%;bottom:3px;width:4px;height:4px;border-radius:50%;background:#2a9d4a;transform:translateX(-50%)}
+.card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #eadcc6;border-radius:16px;padding:12px 14px;margin-bottom:12px;cursor:pointer;transition:.15s}
+.card:active{transform:scale(.98)}
+.stamp{width:46px;height:46px;border-radius:6px;display:grid;place-items:center;font-size:24px;border:2px dashed rgba(0,0,0,.25)}
+.info{flex:1}
+.info b{display:block;font-size:15px}
+.info span{font-size:12px;color:var(--mut)}
+.card input{appearance:none;width:26px;height:26px;border:2px solid #c9b79b;border-radius:8px;display:grid;place-items:center;cursor:pointer;margin:0;flex:none}
+.card input:checked{background:#2a9d4a;border-color:#2a9d4a}
+.card input:checked::after{content:"✓";color:#fff;font-size:16px;font-weight:700}
+.card.done .info b{text-decoration:line-through;color:var(--mut)}
+.card.opt{border-style:dashed}
+.prog{height:8px;background:#eadcc6;border-radius:8px;overflow:hidden;margin:4px 0 18px}
+.prog i{display:block;height:100%;background:#2a9d4a;width:0;transition:.3s}
+footer{text-align:center;font-size:12px;color:var(--mut);margin-top:26px}
+footer button{font:inherit;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer}
+</style></head><body><main>
+<header><div class="logo">🏃</div><div><h1 id="title">TODAY</h1><div class="date" id="date"></div></div><div class="streak" id="streak">🔥 0</div></header>
+<div class="days" id="days"></div>
+<div class="prog"><i id="bar"></i></div>
+<div id="list"></div>
+<footer>Saved on this device only. <button id="reset">Reset this day</button></footer>
+</main>
+<script>
+// Edit here. Order = morning routine order.
+const TASKS=[
+ {id:"teeth",name:"Brush teeth",sub:"Morning",icon:"🪥",color:"#cfe8ff"},
+ {id:"run5",name:"5 km run",sub:"Run first, then breakfast",icon:"🏃",color:"#ffd9c2"},
+ {id:"eggs",name:"Eggs for breakfast",sub:"After the run",icon:"🍳",color:"#fff0b3"},
+ {id:"bath",name:"Take a bath",sub:"After breakfast",icon:"🛁",color:"#d5f3e3"},
+];
+// Optional weekly 3 km run. Weekday: 0=Sun ... 6=Sat
+const RUN3={id:"run3",name:"3 km run (weekly)",sub:"Easy run, once a week",icon:"👟",color:"#e6d9ff",weekday:6};
+
+const NAMES=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const load=()=>JSON.parse(localStorage.getItem("routine")||"{}");
+const save=s=>localStorage.setItem("routine",JSON.stringify(s));
+const today=new Date();today.setHours(0,0,0,0);
+let sel=new Date(today);
+
+function weekStart(d){const x=new Date(d);const off=(x.getDay()+6)%7;x.setDate(x.getDate()-off);return x}
+function tasksFor(d){const t=[...TASKS];if(d.getDay()===RUN3.weekday)t.splice(1,0,{...RUN3,optional:true});return t}
+function req(d){return tasksFor(d).filter(t=>!t.optional)}
+function dayDone(s,d){const r=s[key(d)]||{};return req(d).every(t=>r[t.id])}
+
+function render(){
+ const s=load();
+ const ws=weekStart(today);
+ const days=document.getElementById("days");days.innerHTML="";
+ for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);
+  const b=document.createElement("button");b.className="day"+(key(d)===key(sel)?" sel":"");
+  b.textContent=NAMES[d.getDay()];
+  if(dayDone(s,d)){const dot=document.createElement("i");dot.className="dot";b.appendChild(dot)}
+  b.onclick=()=>{sel=d;render()};days.appendChild(b)}
+ document.getElementById("title").textContent=key(sel)===key(today)?"TODAY":NAMES[sel.getDay()].toUpperCase();
+ document.getElementById("date").textContent=sel.toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short"}).toUpperCase();
+ const rec=s[key(sel)]||{};const list=document.getElementById("list");list.innerHTML="";
+ const ts=tasksFor(sel);
+ ts.forEach(t=>{
+  const c=document.createElement("label");c.className="card"+(rec[t.id]?" done":"")+(t.optional?" opt":"");
+  c.innerHTML=`<div class="stamp" style="background:${t.color}">${t.icon}</div><div class="info"><b>${t.name}</b><span>${t.sub}</span></div><input type="checkbox" ${rec[t.id]?"checked":""}>`;
+  c.querySelector("input").onchange=e=>{const s2=load();s2[key(sel)]=s2[key(sel)]||{};s2[key(sel)][t.id]=e.target.checked;save(s2);render()};
+  list.appendChild(c)});
+ const r=req(sel);const n=r.filter(t=>rec[t.id]).length;
+ document.getElementById("bar").style.width=(100*n/r.length)+"%";
+ let st=0;const d=new Date(today);if(!dayDone(s,d))d.setDate(d.getDate()-1);
+ while(dayDone(s,d)){st++;d.setDate(d.getDate()-1)}
+ document.getElementById("streak").textContent="🔥 "+st;
+}
+document.getElementById("reset").onclick=()=>{if(confirm("Clear checks for this day?")){const s=load();delete s[key(sel)];save(s);render()}};
+render();
+</script></body></html>
